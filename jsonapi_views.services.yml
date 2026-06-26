@@ -1,0 +1,5 @@
+
+services:
+  Drupal\jsonapi_views\Hook\JsonapiViewsHooks:
+    class: Drupal\jsonapi_views\Hook\JsonapiViewsHooks
+    autowire: true
