@@ -6,16 +6,18 @@
  */
 
 declare(strict_types=1);
+
 use Drupal\Core\Hook\Attribute\LegacyHook;
 use Drupal\jsonapi_views\Hook\JsonapiViewsHooks;
-
 use Drupal\views\ViewExecutable;
 
 /**
  * Implements hook_views_preview_info_alter().
+ *
+ * Drupal 11.1 and later call JsonapiViewsHooks directly and skip this
+ * function. Older versions need it.
  */
 #[LegacyHook]
-function jsonapi_views_views_preview_info_alter(array &$rows, ViewExecutable $executable): void
-{
-    \Drupal::service(JsonapiViewsHooks::class)->viewsPreviewInfoAlter($rows, $executable);
+function jsonapi_views_views_preview_info_alter(array &$rows, ViewExecutable $executable): void {
+  \Drupal::service(JsonapiViewsHooks::class)->viewsPreviewInfoAlter($rows, $executable);
 }

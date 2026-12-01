@@ -32,7 +32,10 @@ variables:
   _TARGET_PHP: "$CORE_PHP_MIN"
   DRUPAL_CORE: "$CORE_SUPPORTED"
   OPT_IN_TEST_NEXT_MINOR: '1'
-  OPT_IN_TEST_NEXT_MAJOR: "0"
+  OPT_IN_TEST_NEXT_MAJOR: "1"
+  # JSON:API Resources has no Drupal 12 release yet. This lets the next major
+  # jobs install it and claim compatibility for it. Remove it once it has one.
+  _LENIENT_ALLOW_LIST: 'jsonapi_resources'
   OPT_IN_TEST_MAX_PHP: "1"
   # The phpunit binary (_PHPUNIT_CONCURRENT: 0) loads phpunit.xml from the
   # project root. That file is the scaffold config for local and GitHub runs.
