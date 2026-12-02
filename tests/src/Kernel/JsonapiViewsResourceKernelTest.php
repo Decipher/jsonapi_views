@@ -22,6 +22,7 @@ use Drupal\user\RoleInterface;
 use Drupal\user\UserInterface;
 use Drupal\views\Entity\View;
 use Drupal\views\Tests\ViewTestData;
+use Drupal\views\ViewExecutable;
 use Drupal\views\Views;
 use Symfony\Component\HttpFoundation\Request;
 
@@ -390,6 +391,111 @@ final class JsonapiViewsResourceKernelTest extends KernelTestBase {
     $this->grantPermissionsToTestedRole(['access content']);
     $response = $this->request($this->jsonApiRequest('jsonapi_views_test_node_view', 'page_1'));
     $this->assertSame(200, $response->getStatusCode(), (string) $response->getContent());
+  }
+
+  /**
+   * Tests the preview URL carries exposed sorts and contextual arguments.
+   */
+  public function testPreviewSortsAndArguments(): void {
+    $view = Views::getView('jsonapi_views_test_node_view');
+    $view->setDisplay('page_1');
+    $view->setExposedInput([
+      'sort_by' => 'nid',
+      'sort_order' => 'DESC',
+    ]);
+    $view->setArguments(['2026', '12']);
+    $view->initHandlers();
+
+    $markup = $this->buildPreviewMarkup($view);
+    $this->assertStringContainsString('views-sort[sort_by]=nid', $markup);
+    $this->assertStringContainsString('views-sort[sort_order]=DESC', $markup);
+    $this->assertStringContainsString('views-argument[0]=2026', $markup);
+    $this->assertStringContainsString('views-argument[1]=12', $markup);
+  }
+
+  /**
+   * Tests the preview URL leaves out filters that are not exposed.
+   *
+   * The attachment_1 display does not expose its "type" filter. Input for
+   * that filter must not reach the preview URL.
+   */
+  public function testPreviewSkipsFiltersThatAreNotExposed(): void {
+    $view = Views::getView('jsonapi_views_test_node_view');
+    $view->setDisplay('attachment_1');
+    $view->setExposedInput([
+      'type' => 'room',
+      'status' => '1',
+    ]);
+    $view->initHandlers();
+
+    $markup = $this->buildPreviewMarkup($view);
+    $this->assertStringContainsString('views-filter[status]=1', $markup);
+    $this->assertStringNotContainsString('views-filter[type]', $markup);
+  }
+
+  /**
+   * Tests the preview gets no JSON:API row for a display that is not exposed.
+   *
+   * The feed_1 display turns the JSON:API Views display extender off.
+   */
+  public function testPreviewSkipsDisplayThatIsNotExposed(): void {
+    $view = Views::getView('jsonapi_views_test_node_view');
+    $view->setDisplay('feed_1');
+    $view->initHandlers();
+
+    $rows = [];
+    $renderer = $this->container->get('renderer');
+    $renderer->executeInRenderContext(new RenderContext(), static function () use (&$rows, $view): void {
+      jsonapi_views_views_preview_info_alter($rows, $view);
+    });
+
+    $this->assertSame([], $rows);
+  }
+
+  /**
+   * Tests install and uninstall add and remove the display extender.
+   */
+  public function testInstallAndUninstallManageDisplayExtender(): void {
+    // The user module clears each uninstalled module's data from this table.
+    $this->installSchema('user', ['users_data']);
+    $module_installer = $this->container->get('module_installer');
+
+    $module_installer->uninstall(['jsonapi_views']);
+    $this->assertSame([], $this->config('views.settings')->get('display_extenders'));
+
+    $module_installer->install(['jsonapi_views']);
+    $this->assertSame(['jsonapi_views'], $this->config('views.settings')->get('display_extenders'));
+  }
+
+  /**
+   * Tests update 8001 adds the display extender.
+   */
+  public function testUpdate8001AddsDisplayExtender(): void {
+    $this->config('views.settings')->set('display_extenders', [])->save();
+
+    $this->container->get('module_handler')->loadInclude('jsonapi_views', 'install');
+    jsonapi_views_update_8001();
+
+    $this->assertSame(['jsonapi_views'], $this->config('views.settings')->get('display_extenders'));
+  }
+
+  /**
+   * Builds the JSON:API Views preview link markup for a view.
+   *
+   * @param \Drupal\views\ViewExecutable $view
+   *   The view, with its display set.
+   *
+   * @return string
+   *   The markup of the preview link.
+   */
+  private function buildPreviewMarkup(ViewExecutable $view): string {
+    $rows = [];
+    $renderer = $this->container->get('renderer');
+    $renderer->executeInRenderContext(new RenderContext(), static function () use (&$rows, $view): void {
+      jsonapi_views_views_preview_info_alter($rows, $view);
+    });
+
+    return (string) $rows['query'][0][1]['data']['#markup'];
   }
 
   /**

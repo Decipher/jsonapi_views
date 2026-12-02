@@ -91,7 +91,7 @@ class Routes implements ContainerInjectionInterface {
         $resource_by_entity_type[$entity_type] = $bundle_resource_types;
       }
 
-      if (empty($bundle_resource_types)) {
+      if ($bundle_resource_types === []) {
         continue;
       }
       $resource_types = array_map(fn(ResourceType $resource_type) => $resource_type->getTypeName(), $bundle_resource_types);
