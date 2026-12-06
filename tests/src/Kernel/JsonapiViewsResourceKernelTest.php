@@ -416,21 +416,22 @@ final class JsonapiViewsResourceKernelTest extends KernelTestBase {
   /**
    * Tests the preview URL leaves out filters that are not exposed.
    *
-   * The attachment_1 display does not expose its "type" filter. Input for
-   * that filter must not reach the preview URL.
+   * The attachment_1 display does not expose its type filter, which has the
+   * "content_type" identifier. Input for that filter must not reach the
+   * preview URL.
    */
   public function testPreviewSkipsFiltersThatAreNotExposed(): void {
     $view = Views::getView('jsonapi_views_test_node_view');
     $view->setDisplay('attachment_1');
     $view->setExposedInput([
-      'type' => 'room',
+      'content_type' => 'room',
       'status' => '1',
     ]);
     $view->initHandlers();
 
     $markup = $this->buildPreviewMarkup($view);
     $this->assertStringContainsString('views-filter[status]=1', $markup);
-    $this->assertStringNotContainsString('views-filter[type]', $markup);
+    $this->assertStringNotContainsString('views-filter[content_type]', $markup);
   }
 
   /**
