@@ -41,6 +41,13 @@ final class JsonapiViewsPreviewBasePathKernelTest extends KernelTestBase {
   ];
 
   /**
+   * Views used by this test.
+   *
+   * @var array
+   */
+  public static $testViews = ['jsonapi_views_test_node_view'];
+
+  /**
    * {@inheritdoc}
    */
   public function register(ContainerBuilder $container): void {
