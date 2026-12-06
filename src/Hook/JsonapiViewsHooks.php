@@ -10,7 +10,6 @@ use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\Core\Url;
 use Drupal\jsonapi_views\Plugin\views\display_extender\JsonapiViews;
 use Drupal\views\ViewExecutable;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
  * Hook implementations for jsonapi_views.
@@ -20,7 +19,6 @@ class JsonapiViewsHooks {
   use StringTranslationTrait;
 
   public function __construct(
-    #[Autowire(param: 'jsonapi.base_path')]
     protected string $jsonapiBasePath,
   ) {}
 
