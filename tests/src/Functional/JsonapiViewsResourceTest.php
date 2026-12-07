@@ -32,6 +32,11 @@ class JsonapiViewsResourceTest extends ViewTestBase {
   protected $account;
 
   /**
+   * The plain text password of the account.
+   */
+  protected string $accountPassword;
+
+  /**
    * {@inheritdoc}
    */
   protected $defaultTheme = 'stark';
@@ -78,7 +83,9 @@ class JsonapiViewsResourceTest extends ViewTestBase {
     // Create an account, which tests will use. Also ensure the @current_user
     // service this account, to ensure certain access check logic in tests works
     // as expected.
-    $account = $this->createUser();
+    // Keep the password, as the account entity does not declare it.
+    $this->accountPassword = $this->container->get('password_generator')->generate();
+    $account = $this->createUser([], NULL, FALSE, ['pass' => $this->accountPassword]);
     assert($account instanceof UserInterface);
     $this->account = $account;
     $this->container->get('current_user')->setAccount($this->account);
@@ -499,7 +506,7 @@ class JsonapiViewsResourceTest extends ViewTestBase {
   protected function getAuthenticationRequestOptions(): array {
     return [
       'headers' => [
-        'Authorization' => 'Basic ' . base64_encode($this->account->getAccountName() . ':' . $this->account->passRaw),
+        'Authorization' => 'Basic ' . base64_encode($this->account->getAccountName() . ':' . $this->accountPassword),
       ],
     ];
   }
