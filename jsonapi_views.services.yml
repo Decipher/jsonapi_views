@@ -1,0 +1,4 @@
+services:
+  Drupal\jsonapi_views\Hook\JsonapiViewsHooks:
+    class: Drupal\jsonapi_views\Hook\JsonapiViewsHooks
+    arguments: ['%jsonapi.base_path%']

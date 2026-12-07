@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\jsonapi_views\Functional;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Drupal\Component\Serialization\Json;
 use Drupal\Component\Utility\NestedArray;
 use Drupal\Core\Url;
@@ -20,6 +22,8 @@ use GuzzleHttp\RequestOptions;
  *
  * @group jsonapi_views
  */
+#[Group('jsonapi_views')]
+#[RunTestsInSeparateProcesses]
 class JsonapiViewsResourceTest extends ViewTestBase {
 
   use JsonApiRequestTestTrait;

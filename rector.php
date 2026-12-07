@@ -17,8 +17,6 @@
 declare(strict_types=1);
 
 use DrupalFinder\DrupalFinderComposerRuntime;
-use DrupalRector\Rector\PHPUnit\PhpUnitAddRunTestsInSeparateProcessesAttributeRector;
-use DrupalRector\Rector\PHPUnit\PhpUnitTestAnnotationToAttributeRector;
 use DrupalRector\Set\DrupalSetProvider;
 use Rector\CodeQuality\Rector\Class_\CompleteDynamicPropertiesRector;
 use Rector\CodeQuality\Rector\ClassMethod\InlineArrayReturnAssignRector;
@@ -75,11 +73,6 @@ return RectorConfig::configure()
     // compatibility; D11's stubs already narrow it, making Rector see the
     // assert as dead code there. Removing it would break D10's PHPStan run.
     RemoveDeadInstanceOfAssertRector::class,
-    // D10 runs on PHPUnit 10, which lacks the attribute classes these two
-    // rules would introduce (PHPUnit 11, used by D11, has them) - converting
-    // would break PHPStan on D10 with "Attribute class does not exist".
-    PhpUnitAddRunTestsInSeparateProcessesAttributeRector::class,
-    PhpUnitTestAnnotationToAttributeRector::class,
     PrivatizeFinalClassMethodRector::class,
     PrivatizeFinalClassPropertyRector::class,
     PrivatizeLocalGetterToPropertyRector::class,

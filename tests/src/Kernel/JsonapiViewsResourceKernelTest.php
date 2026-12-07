@@ -24,6 +24,8 @@ use Drupal\views\Entity\View;
 use Drupal\views\Tests\ViewTestData;
 use Drupal\views\ViewExecutable;
 use Drupal\views\Views;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
@@ -36,6 +38,8 @@ use Symfony\Component\HttpFoundation\Request;
  *
  * @group jsonapi_views
  */
+#[Group('jsonapi_views')]
+#[RunTestsInSeparateProcesses]
 final class JsonapiViewsResourceKernelTest extends KernelTestBase {
 
   use NodeCreationTrait;
@@ -528,6 +532,29 @@ final class JsonapiViewsResourceKernelTest extends KernelTestBase {
     $this->assertStringContainsString('views-filter[content_type]=room', $markup);
     $this->assertStringContainsString('views-filter[status]=1', $markup);
     $this->assertStringNotContainsString('views-filter[type]', $markup);
+  }
+
+  /**
+   * Tests the preview alter hook runs once through the module handler.
+   *
+   * Drupal 11.1 and later call the hook class. Older versions call the
+   * procedural function. Either way the preview gets one JSON:API row.
+   */
+  public function testPreviewInfoAlterRunsOnce(): void {
+    $view = Views::getView('jsonapi_views_test_node_view');
+    $view->setDisplay('page_1');
+    $view->initHandlers();
+
+    $rows = [];
+    $module_handler = $this->container->get('module_handler');
+    $renderer = $this->container->get('renderer');
+    $renderer->executeInRenderContext(new RenderContext(), static function () use (&$rows, $view, $module_handler): void {
+      $module_handler->alter('views_preview_info', $rows, $view);
+    });
+
+    $this->assertCount(1, $rows['query']);
+    $markup = (string) $rows['query'][0][1]['data']['#markup'];
+    $this->assertStringContainsString('/jsonapi/views/jsonapi_views_test_node_view/page_1', $markup);
   }
 
   /**
